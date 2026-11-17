@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VideoSphere</string>
+    <string name="unsupported_video_link">This link cannot be played. Only local videos are supported.</string>
+    <string name="publisher">PatronHubDevs IT Services</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_videos">Videos</string>
+    <string name="nav_folders">Folders</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_vault">Private vault</string>
+    <string name="playback_channel">Background playback</string>
+</resources>
