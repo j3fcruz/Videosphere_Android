@@ -48,3 +48,19 @@ F-03 (LibVLC over proxy fd) unverified; release/R8/lint never run; no wrapper ch
 
 ## 8. Scorecard (assessment, not certification) and release checklist
 Unchanged from the Phase 1 addendum except Build integrity 55→58 (catalog/doc accuracy, CI definition) — no new evidence of runtime behaviour. Release decision: **NOT READY**. Checklist: [ ] `assembleDebug` on this branch [ ] `test` [ ] `lint` [ ] pin wrapper checksum [ ] verification metadata reviewed+committed [ ] release build with a locally held keystore [ ] device run of DEVICE_TEST_VAULT.md [ ] licence audit [ ] approvals for items 6–10.
+
+## 9. Delta revalidation after 0.1.1 - 0.2.0 (commit 5890ff7) - no code changed by this review
+Revalidated against the repository (git diff, manifest, build files); not re-audited from scratch.
+
+| Workstream | Revalidated finding |
+|---|---|
+| Gradle integrity | Wrapper/AGP/Kotlin unchanged. **Two new catalog entries**: androidx.biometric 1.1.0, androidx.fragment 1.8.8 (fixed versions, no dynamic ranges, centralised in the catalog). Not resolvable in the sandbox, so compatibility with Gradle 8.14.3 / AGP 8.12.0 / compileSdk 36 is **unverified** until the first Windows build. No dependency-verification metadata exists yet (`gradle/` holds only the catalog and wrapper), so these artifacts are not checksum-pinned. |
+| Component security | Manifest source unchanged since the Phase 2 security commit: INTERNET / network-state permissions still removed, three `exported` attributes explicit, backup disabled. No new components. About screen opens two constant HTTPS URLs via ACTION_VIEW (no user input). |
+| **Permissions (needs your approval)** | `androidx.biometric` normally merges `USE_BIOMETRIC` (and `USE_FINGERPRINT` on older APIs) into the merged manifest. This is a permission change that the source manifest does not show. Not verified: `tools\check_merged_manifest.sh` / `aapt2 dump permissions` must be run on a real build. Both are normal permissions, no user prompt. If you do not want one of them, add `tools:node="remove"` after reviewing the effect on biometric availability. |
+| Storage/crypto | Vault key format and files unchanged. New: `vault/pin.bin`, `vault/bio.bin` (DEK sealed by Keystore keys), SharedPreferences `vs_auth` (non-secret counters). Backup stays disabled, so none of it is backed up. Details and limits in SECURITY.md. |
+| UI/privacy | FLAG_SECURE on lock screen, vault and Security Center; no credential logging in the auth code (grep found no Log/println there). |
+| Tests | +15 AuthManagerTest, +6 AboutInfoTest (JVM, pass; 51 total with earlier suites). 4 instrumented vault-unlock tests written, **never run**. |
+| Build/lint/release | NOT RUN by me (no Android SDK or network). |
+
+Rollback: revert 5890ff7 to remove unlock methods and the dashboard; vault files are unaffected because the format did not change. If the user already enabled a PIN/biometric then rolls back, the leftover `pin.bin`/`bio.bin` are ignored.
+Scorecard: unchanged (no new runtime evidence). Release decision: **NOT READY**.

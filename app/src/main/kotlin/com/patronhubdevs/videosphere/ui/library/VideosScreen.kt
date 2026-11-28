@@ -1,5 +1,6 @@
 package com.patronhubdevs.videosphere.ui.library
 
+import com.patronhubdevs.videosphere.ui.components.DrawerMenuButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +55,7 @@ fun VideosScreen(vm: AppViewModel, onRequestPermission: () -> Unit, onPickFolder
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = { DrawerMenuButton() },
                 title = {
                     if (searching) {
                         OutlinedTextField(

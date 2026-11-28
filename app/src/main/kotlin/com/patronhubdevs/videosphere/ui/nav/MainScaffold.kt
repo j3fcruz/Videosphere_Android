@@ -12,13 +12,20 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.PermanentNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -28,10 +35,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import com.patronhubdevs.videosphere.ui.components.LocalOpenDrawer
+import com.patronhubdevs.videosphere.ui.security.SecurityCenterScreen
+import com.patronhubdevs.videosphere.ui.settings.SettingsMode
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -53,28 +75,35 @@ import com.patronhubdevs.videosphere.ui.settings.AboutScreen
 import com.patronhubdevs.videosphere.ui.settings.SettingsScreen
 import com.patronhubdevs.videosphere.ui.vault.VaultScreen
 
-private enum class Dest(val route: String, val label: String, val icon: ImageVector, val primary: Boolean) {
-    HOME("home", "Home", Icons.Rounded.Home, true),
-    VIDEOS("videos", "Videos", Icons.Rounded.VideoLibrary, true),
-    FOLDERS("folders", "Folders", Icons.Rounded.Folder, true),
-    PLAYLISTS("playlists", "Playlists", Icons.AutoMirrored.Rounded.PlaylistPlay, true),
-    FAVORITES("favorites", "Favorites", Icons.Rounded.Favorite, false),
-    HISTORY("history", "History", Icons.Rounded.History, false),
-    VAULT("vault", "Vault", Icons.Rounded.Lock, false),
-    SETTINGS("settings", "Settings", Icons.Rounded.Settings, true),
+/** Dashboard destinations, in the order shown in the left panel. [route] null = an action, not a screen. */
+private enum class Dest(val route: String?, val label: String, val icon: ImageVector) {
+    OVERVIEW("home", "Overview", Icons.Rounded.Home),
+    LIBRARY("videos", "Media Library", Icons.Rounded.VideoLibrary),
+    FOLDERS("folders", "Folders", Icons.Rounded.Folder),
+    PLAYER(null, "Video Player", Icons.Rounded.PlayCircle),
+    PLAYLISTS("playlists", "Playlists", Icons.AutoMirrored.Rounded.PlaylistPlay),
+    HISTORY("history", "Playback History", Icons.Rounded.History),
+    FAVORITES("favorites", "Favorites", Icons.Rounded.Favorite),
+    VAULT("vault", "Private Vault", Icons.Rounded.Lock),
+    SECURITY("security", "Security Center", Icons.Rounded.Security),
+    APPEARANCE("appearance", "Appearance", Icons.Rounded.Palette),
+    PLAYBACK("settings", "Playback Settings", Icons.Rounded.Tune),
+    ABOUT("about", "About VideoSphere", Icons.Rounded.Info),
 }
 
 private const val FOLDER_DETAIL = "folder"
-private const val ABOUT = "about"
 private const val PLAYLIST_DETAIL = "playlist"
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun MainScaffold(widthClass: WindowWidthSizeClass, vm: AppViewModel = hiltViewModel()) {
     val nav = rememberNavController()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
+    val continueWatching by vm.continueWatching.collectAsState()
 
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
@@ -86,57 +115,75 @@ fun MainScaffold(widthClass: WindowWidthSizeClass, vm: AppViewModel = hiltViewMo
     val pickFolder = { folderPicker.launch(null) }
 
     val wide = widthClass != WindowWidthSizeClass.Compact
-    // Compact phones show the 5 primary tabs; Favorites/History/Vault are one tap away from Home.
-    val items = if (wide) Dest.entries else Dest.entries.filter { it.primary }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
 
-    fun go(d: Dest) = nav.navigate(d.route) {
+    fun go(route: String) = nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
 
-    fun selected(d: Dest) = backStack?.destination?.hierarchy?.any { it.route == d.route } == true ||
-        (d == Dest.FOLDERS && currentRoute == FOLDER_DETAIL) || (d == Dest.PLAYLISTS && currentRoute == PLAYLIST_DETAIL) ||
-        (d == Dest.SETTINGS && currentRoute == ABOUT)
+    fun select(d: Dest) {
+        scope.launch { if (!wide) drawerState.close() }
+        val r = d.route
+        if (r != null) { go(r); return }
+        // "Video Player": the player is its own full-screen activity, so this resumes the most recent video.
+        val last = continueWatching.firstOrNull()
+        if (last != null) vm.playHistory(context, last)
+        else scope.launch { snackbar.showSnackbar("Nothing to resume yet. Pick a video in Media Library.") }
+    }
 
-    CompositionLocalProvider(LocalThumbnails provides vm.thumbnails) {
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbar) },
-            bottomBar = {
-                if (!wide) NavigationBar {
-                    items.forEach { d ->
-                        NavigationBarItem(selected(d), { go(d) }, { Icon(d.icon, null) }, label = { Text(d.label) })
-                    }
-                }
-            },
-        ) { padding ->
-            Row(Modifier.fillMaxSize().padding(padding)) {
-                if (wide) NavigationRail {
-                    items.forEach { d ->
-                        NavigationRailItem(selected(d), { go(d) }, { Icon(d.icon, null) }, label = { Text(d.label) })
-                    }
-                }
-                NavHost(nav, startDestination = Dest.HOME.route, modifier = Modifier.weight(1f)) {
-                    composable(Dest.HOME.route) {
+    fun selected(d: Dest): Boolean {
+        val r = d.route ?: return false
+        return backStack?.destination?.hierarchy?.any { it.route == r } == true ||
+            (d == Dest.FOLDERS && currentRoute == FOLDER_DETAIL) || (d == Dest.PLAYLISTS && currentRoute == PLAYLIST_DETAIL)
+    }
+
+    @Composable
+    fun DrawerContent() {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp)) {
+            Text("VideoSphere", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text("PatronHubDevs IT Services", Modifier.padding(horizontal = 16.dp, vertical = 2.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(16.dp))
+            Dest.entries.forEach { d ->
+                NavigationDrawerItem(
+                    label = { Text(d.label) }, icon = { Icon(d.icon, null) }, selected = selected(d), onClick = { select(d) },
+                    modifier = Modifier.testTag("nav_" + d.name.lowercase()),
+                )
+            }
+        }
+    }
+
+    val content: @Composable () -> Unit = {
+        CompositionLocalProvider(LocalThumbnails provides vm.thumbnails, LocalOpenDrawer provides if (wide) null else ({ scope.launch { drawerState.open() }; Unit })) {
+            Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+                NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize().padding(padding)) {
+                    composable("home") {
                         HomeScreen(
                             vm, requestPermission, pickFolder,
-                            onFavorites = { nav.navigate(Dest.FAVORITES.route) },
-                            onHistory = { nav.navigate(Dest.HISTORY.route) },
-                            onVault = { nav.navigate(Dest.VAULT.route) },
+                            onFavorites = { go("favorites") }, onHistory = { go("history") }, onVault = { go("vault") },
                         )
                     }
-                    composable(Dest.VIDEOS.route) { VideosScreen(vm, requestPermission, pickFolder) }
-                    composable(Dest.FOLDERS.route) { FoldersScreen(vm, onOpenFolder = { nav.navigate(FOLDER_DETAIL) }, onPickFolder = pickFolder) }
+                    composable("videos") { VideosScreen(vm, requestPermission, pickFolder) }
+                    composable("folders") { FoldersScreen(vm, onOpenFolder = { nav.navigate(FOLDER_DETAIL) }, onPickFolder = pickFolder) }
                     composable(FOLDER_DETAIL) { FolderDetailScreen(vm) { nav.popBackStack() } }
-                    composable(Dest.PLAYLISTS.route) { PlaylistsScreen(vm) { nav.navigate(PLAYLIST_DETAIL) } }
+                    composable("playlists") { PlaylistsScreen(vm) { nav.navigate(PLAYLIST_DETAIL) } }
                     composable(PLAYLIST_DETAIL) { PlaylistDetailScreen(vm) { nav.popBackStack() } }
-                    composable(Dest.FAVORITES.route) { FavoritesScreen(vm, onBack = if (wide) null else ({ nav.popBackStack() })) }
-                    composable(Dest.HISTORY.route) { HistoryScreen(vm, onBack = if (wide) null else ({ nav.popBackStack() })) }
-                    composable(Dest.VAULT.route) { VaultScreen(vm) { nav.popBackStack() } }
-                    composable(Dest.SETTINGS.route) { SettingsScreen(vm, onAbout = { nav.navigate(ABOUT) }) }
-                    composable(ABOUT) { AboutScreen { nav.popBackStack() } }
+                    composable("favorites") { FavoritesScreen(vm, onBack = null) }
+                    composable("history") { HistoryScreen(vm, onBack = null) }
+                    composable("vault") { VaultScreen(vm) { nav.popBackStack() } }
+                    composable("security") { SecurityCenterScreen(onOpenVault = { go("vault") }) }
+                    composable("appearance") { SettingsScreen(vm, SettingsMode.APPEARANCE, onAbout = { go("about") }) }
+                    composable("settings") { SettingsScreen(vm, SettingsMode.PLAYBACK, onAbout = { go("about") }) }
+                    composable("about") { AboutScreen { nav.popBackStack() } }
                 }
             }
         }
+    }
+
+    if (wide) {
+        PermanentNavigationDrawer(drawerContent = { PermanentDrawerSheet(Modifier.width(280.dp)) { DrawerContent() } }, content = content)
+    } else {
+        ModalNavigationDrawer(drawerContent = { ModalDrawerSheet { DrawerContent() } }, drawerState = drawerState, content = content)
     }
 }

@@ -106,3 +106,28 @@ Devices to cover (minimum): API 26 (min), API 29, API 33, API 34/35, API 36 (tar
 - **Known limitations:** no frame stepping (library API absent); PBKDF2 not Argon2id; no secure erase on flash; orphan names unrecoverable; RMVB/RM unsampled; LibVLC/codec licensing and patents unaudited.
 - **Distribution readiness:** none. No Play Store review has occurred and none is implied; no MASVS assessment has been done.
 - **Decision: NOT YET CERTIFIABLE.** Path to a reviewable candidate: (1) clean `assembleDebug` + `test` + `lint` on the final commit; (2) signed release build with a locally held keystore; (3) execute P/S/F/X/D rows on at least API 26, 33 and 36 physical devices; (4) resolve or formally accept F-03; (5) an independent tester signs off the filled workbook.
+
+## Delta certification review - candidate 0.2.0 (build 4)
+Scope: re-validation of the changed candidate; not a repeat of the full Phase 3 matrix. Earlier sections stand except where superseded here.
+
+**A. Candidate identity.** versionName 0.2.0, versionCode 4, source commit `5890ff7` (docs commit `c1dbaec`), source zip sha256 `56a088ae4e2e896aba225a9e4d96ef4844a532acb2cc70d58cf58e3bc768e488` (git archive of 5890ff7). **No APK/AAB exists for this candidate**, so there is no artifact hash, signing fingerprint or mapping file.
+**B. Provenance.** Toolchain as in the Phase 3 report (Gradle 8.14.3, AGP 8.12.0, Kotlin 2.2.0). New dependencies `androidx.biometric` 1.1.0 and `androidx.fragment` 1.8.8 are unresolved/unverified; no dependency lock or verification metadata.
+
+| ID | Objective | Procedure | Result | Evidence |
+|---|---|---|---|---|
+| D-01 | Core logic (auth, About, URI, secure-window, reconciler, crypto) | JVM JUnitCore, Kotlin 2.0.21 compiler, sandbox | **PASS** 51/51 | session log, 2026-11-17 |
+| D-02 | Android compile of app/data after 0.1.1-0.2.0 | `gradlew :app:compileDebugKotlin` | **BLOCKED** (no Android SDK/network) | - |
+| D-03 | test / lint / assembleDebug / assembleRelease / bundleRelease | `tools\release_evidence.ps1` on Windows | **NOT RUN** | - |
+| D-04 | Merged manifest permissions (expect USE_BIOMETRIC merge) | `tools/check_merged_manifest.sh` | **NOT RUN** | - |
+| D-05 | PIN/biometric/lock screen on a real device, incl. enrolment invalidation | DEVICE_TEST_VAULT.md checklist | **NOT RUN** | - |
+| D-06 | Vault upgrade: existing vault opens after upgrade; Master Password change keeps files | instrumented `VaultQuickUnlockInstrumentedTest` + device | **NOT RUN** (tests written, never executed) | - |
+| D-07 | Vault playback via proxy fd (F-03) | device | **OPEN / NOT RUN** | - |
+| D-08 | Play-after-end replay, Private-vault chip, dashboard drawer, About screen | device | **NOT RUN** (earlier screenshots predate these fixes) | - |
+| D-09 | Backup/restore | `allowBackup=false`, extraction rules; nothing to restore | static only, **NOT TESTED** | manifest |
+| D-10 | Accessibility (TalkBack, font scale), performance, low-memory, API 26/36 matrix | device | **NOT RUN** | - |
+
+**D. Security/privacy (static review only).** No new exported components; no credential logging in auth code; FLAG_SECURE on lock/vault/Security Center; PIN throttled and disabled after 10 failures; PIN strength limited against an attacker with app-level code execution (SECURITY.md). Pen-test: not performed.
+**G. Failed/blocked/untested.** Everything except D-01. **H. Accepted risks.** None authorised by an owner. **I. Distribution.** No signed artifact, no crash/ANR monitoring, no rollback owner, no privacy policy published; website download correctly shows "Coming Soon".
+Release gates: signing/provenance, device/API evidence, upgrade/recovery and F-03 gates are all unmet.
+
+**J. Decision: NOT YET CERTIFIABLE** (defined scope: 0.2.0 build 4, any variant, any device).

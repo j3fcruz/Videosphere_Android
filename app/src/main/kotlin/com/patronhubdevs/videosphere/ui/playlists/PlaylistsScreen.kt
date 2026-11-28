@@ -1,5 +1,6 @@
 package com.patronhubdevs.videosphere.ui.playlists
 
+import com.patronhubdevs.videosphere.ui.components.DrawerMenuButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -42,6 +43,7 @@ fun PlaylistsScreen(vm: AppViewModel, onOpen: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Playlists") },
+                navigationIcon = { DrawerMenuButton() },
                 actions = { IconButton({ creating = true }) { Icon(Icons.Rounded.Add, "New playlist") } },
             )
         },

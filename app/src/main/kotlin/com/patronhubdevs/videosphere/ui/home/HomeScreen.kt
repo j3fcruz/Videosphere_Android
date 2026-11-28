@@ -1,5 +1,6 @@
 package com.patronhubdevs.videosphere.ui.home
 
+import com.patronhubdevs.videosphere.ui.components.DrawerMenuButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,7 @@ fun HomeScreen(
     val hasAccess by vm.hasVideoAccess.collectAsState()
     val videos by vm.videos.collectAsState()
 
-    Scaffold(topBar = { TopAppBar(title = { Text("VideoSphere") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Overview") }, navigationIcon = { DrawerMenuButton() }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!hasAccess || vm.partialAccess) item { PermissionCard(vm.partialAccess, onRequestPermission, onPickFolder) }
 

@@ -95,13 +95,21 @@ object AppModule {
     fun vaultKeys(@ApplicationContext c: Context) = VaultKeyManager(c)
 
     @Provides @Singleton
-    fun vaultImpl(@ApplicationContext c: Context, dao: UserDao, keys: VaultKeyManager) =
+    fun vaultImpl(@ApplicationContext c: Context, dao: UserDao, keys: VaultKeyManager, auth: com.patronhubdevs.videosphere.core.auth.AuthManager) =
         VaultRepositoryImpl(c, dao, keys).also { repo ->
+            repo.onDestroyed = { auth.resetAll() }
             // Count/offset-only proxy-fd diagnostics, debug builds only (see DEVICE_TEST_VAULT.md).
             if (com.patronhubdevs.videosphere.BuildConfig.DEBUG) repo.diagnosticsSink = { android.util.Log.d("VaultProxy", it) }
         }
 
     @Provides fun vault(impl: VaultRepositoryImpl): VaultRepository = impl
+
+    @Provides @Singleton
+    fun authManager(@ApplicationContext c: Context, keys: VaultKeyManager) =
+        com.patronhubdevs.videosphere.core.auth.AuthManager(
+            com.patronhubdevs.videosphere.data.auth.VaultQuickUnlockOps(keys),
+            com.patronhubdevs.videosphere.data.auth.SharedPrefsAuthStore(c),
+        )
 
     @Provides @Singleton
     fun subtitleImpl(@ApplicationContext c: Context, dao: UserDao, saf: SafScanner) = SubtitleFinderImpl(c, dao, saf)

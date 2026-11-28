@@ -24,6 +24,9 @@ androidxTestExt = "1.2.1"
 androidxTestRunner = "1.6.2"
 androidxTestRules = "1.6.1"
 uiautomator = "2.3.0"
+# Added for BiometricPrompt (unlock). Not resolvable in the authoring sandbox: verify on the first Windows build.
+biometric = "1.1.0"
+fragment = "1.8.8"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -31,6 +34,9 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+# BiometricPrompt needs a FragmentActivity; biometric 1.1.0 pulls fragment 1.2.5, so pin a modern fragment that matches activity 1.10.
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }

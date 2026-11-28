@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -228,4 +229,13 @@ private fun ActionRow(label: String, icon: androidx.compose.ui.graphics.vector.I
         if (icon != null) Icon(icon, null, Modifier.padding(end = 16.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge)
     }
+}
+
+/** Set by MainScaffold on compact screens (modal drawer). Null on wide screens where the drawer is permanent. */
+val LocalOpenDrawer = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
+@androidx.compose.runtime.Composable
+fun DrawerMenuButton() {
+    val open = LocalOpenDrawer.current ?: return
+    androidx.compose.material3.IconButton(open) { androidx.compose.material3.Icon(Icons.Rounded.Menu, "Open navigation menu") }
 }

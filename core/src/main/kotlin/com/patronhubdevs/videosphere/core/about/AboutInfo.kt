@@ -37,6 +37,18 @@ object ReleaseNotes {
             Change(ChangeKind.FIX, "The Private vault button on Home no longer wraps mid-word."),
             Change(ChangeKind.NEW, "Settings > About shows version, build, package, Android version and LibVLC version."),
         ),
+        "0.3.0" to listOf(
+            Change(ChangeKind.NEW, "New VideoSphere app icon (adaptive, round and themed variants)."),
+            Change(ChangeKind.NEW, "About > PatronHubDevs Release Integrity: import an official release manifest (.json) from your storage, view it, and verify the installed app's package, version, signing certificate and APK SHA-256 against it."),
+            Change(ChangeKind.SECURITY, "Manifests are validated strictly before use, stored privately and never trusted just because they say PatronHubDevs: authenticity is shown as not verified."),
+        ),
+        "0.2.0" to listOf(
+            Change(ChangeKind.NEW, "Unlock the private vault with a 6-8 digit PIN or, where your device supports strong biometrics, fingerprint or face. The Master Password always works."),
+            Change(ChangeKind.NEW, "Security Center: see which unlock methods are on, change the Master Password, set or remove the PIN, turn biometric unlock on or off and check biometric availability."),
+            Change(ChangeKind.NEW, "Left dashboard panel: a permanent panel on tablets and a slide-out menu on phones, replacing the bottom bar."),
+            Change(ChangeKind.SECURITY, "PIN attempts are throttled and the PIN is disabled after 10 failures; the vault re-locks 30 seconds after the app is left."),
+            Change(ChangeKind.IMPROVEMENT, "Appearance and Playback settings are separate dashboard pages."),
+        ),
         "0.1.2" to listOf(
             Change(ChangeKind.NEW, "Settings > About is now a full screen following the PatronHubDevs About standard 1.1: application, device and technology details, this version's release notes, official product and publisher websites (HTTPS, open in your browser) and copyright."),
             Change(ChangeKind.IMPROVEMENT, "About works fully offline; only tapping a website link needs a connection."),

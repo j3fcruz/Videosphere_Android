@@ -1,5 +1,6 @@
 package com.patronhubdevs.videosphere.ui.history
 
+import com.patronhubdevs.videosphere.ui.components.DrawerMenuButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,7 +49,7 @@ fun FavoritesScreen(vm: AppViewModel, onBack: (() -> Unit)?) {
         topBar = {
             TopAppBar(
                 title = { Text("Favorites") },
-                navigationIcon = { if (onBack != null) IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                navigationIcon = { if (onBack != null) IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } else DrawerMenuButton() },
             )
         },
     ) { padding ->
@@ -72,7 +73,7 @@ fun HistoryScreen(vm: AppViewModel, onBack: (() -> Unit)?) {
         topBar = {
             TopAppBar(
                 title = { Text("History") },
-                navigationIcon = { if (onBack != null) IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                navigationIcon = { if (onBack != null) IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } else DrawerMenuButton() },
                 actions = {
                     if (!history.isNullOrEmpty()) IconButton({ confirmClear = true }) { Icon(Icons.Rounded.DeleteSweep, "Clear history") }
                 },

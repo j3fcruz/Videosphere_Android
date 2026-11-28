@@ -1,5 +1,6 @@
 package com.patronhubdevs.videosphere.ui.vault
 
+import com.patronhubdevs.videosphere.ui.components.DrawerMenuButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -88,7 +89,7 @@ fun VaultScreen(vm: AppViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Private vault") },
-                navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                navigationIcon = { DrawerMenuButton() },
                 actions = {
                     if (unlocked) {
                         IconButton({ importer.launch(arrayOf("video/*", "application/x-matroska")) }, enabled = !busy) { Icon(Icons.Rounded.Add, "Import a video") }
@@ -115,20 +116,7 @@ fun VaultScreen(vm: AppViewModel, onBack: () -> Unit) {
                     busy = false
                 }
             }
-            !unlocked -> PassphraseForm(
-                title = "Vault locked", confirmLabel = "Unlock", busy = busy, error = error, needsRepeat = false, hint = null,
-                modifier = Modifier.padding(padding),
-            ) { pass ->
-                scope.launch {
-                    busy = true
-                    error = when (val r = vault.unlock(pass)) {
-                        VaultResult.Ok -> null
-                        VaultResult.WrongPassphrase -> "Wrong passphrase"
-                        is VaultResult.Failed -> r.message
-                    }
-                    busy = false
-                }
-            }
+            !unlocked -> com.patronhubdevs.videosphere.ui.security.LockScreen(Modifier.padding(padding))
             else -> Column(Modifier.fillMaxSize().padding(padding)) {
                 error?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
                 if (items.isEmpty()) {

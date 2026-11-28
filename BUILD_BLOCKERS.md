@@ -87,3 +87,8 @@ Every version in `gradle/libs.versions.toml` was written from memory and never r
 6. Manifest: removed redundant `<receiver PipActionReceiver>` (registered at runtime) and `BROWSABLE` from the file/content VIEW filter.
 7. Detail screens: `onBack()` moved from composition into `LaunchedEffect`.
 8. Added `.gitattributes` (LF; CRLF for `.bat`), extended `.gitignore`, `data/schemas/.gitkeep`.
+
+## Gradle wrapper checksum (distributionSha256Sum) - BLOCKED: CHECKSUM COULD NOT BE VERIFIED
+- `gradle-wrapper.properties` has no `distributionSha256Sum` (distributionUrl: `https://services.gradle.org/distributions/gradle-8.14.3-bin.zip`).
+- The authoring sandbox cannot reach services.gradle.org or gradle.org (not allowlisted) and has no cached 8.14.3 zip, so the official value could not be retrieved or cross-checked, and the file was deliberately NOT modified. A third-party pull request abbreviates the value as `bd711022...2c5f3531`; that is a hint to compare against, not evidence.
+- To fix, on a machine with internet: `powershell -ExecutionPolicy Bypass -File tools\pin_gradle_wrapper_checksum.ps1`. It downloads the official `.sha256`, requires it to appear on https://gradle.org/release-checksums/, compares it with your cached zip, pins it, and proves the Wrapper rejects a wrong checksum. Then run `.\gradlew.bat --version`.

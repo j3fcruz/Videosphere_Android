@@ -1,5 +1,6 @@
 package com.patronhubdevs.videosphere.ui.folders
 
+import com.patronhubdevs.videosphere.ui.components.DrawerMenuButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,7 @@ fun FoldersScreen(vm: AppViewModel, onOpenFolder: () -> Unit, onPickFolder: () -
         topBar = {
             TopAppBar(
                 title = { Text("Folders") },
+                navigationIcon = { DrawerMenuButton() },
                 actions = {
                     IconButton({ showHidden = !showHidden }) {
                         Icon(if (showHidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, if (showHidden) "Hide hidden folders" else "Show hidden folders")

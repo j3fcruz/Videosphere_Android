@@ -6,6 +6,10 @@
 | `VaultCryptoTest` (5: round trip incl. chunk boundaries/empty, random access, tamper, wrong key/truncation, chunk swap) | `core` | yes | yes (JVM) | **pass** |
 | `VideoQueryBuilderTest` (5) | `data/src/test` | yes | yes (JVM) | **pass** |
 | `UriPolicyTest` (8), `SecureWindowPolicyTest` (3), `VaultReconcilerTest` (14: verify, plan, interrupted import, missing file, orphan, idempotence, crash-between-steps, in-flight, diagnostics) | `core` | yes | yes (JVM, sandbox, JUnitCore) | **pass** (25 tests; run with the 5 VaultCryptoTest = 30) |
+| `AuthManagerTest` (15: master password, PIN create/verify/wrong/lockout/disable/change/remove, biometric availability/success/failure/cancel/lockout/invalidation, fallback, restart persistence, reset) | `core` | yes | yes (JVM) | **pass** (see total below) |
+| `VaultQuickUnlockInstrumentedTest` (4: PIN unlocks the same DEK, seal needs unlocked vault, password change keeps PIN, legacy vault unchanged) | `data` androidTest | yes | **no** (needs device/emulator) | - |
+| `IntegrityTest` (19: strict manifest validation, installed-app verification states) | `core` | yes | yes (JVM) | **pass** |
+| `tools/test_integrity.py` (17: validator, parsers, generator and verifier end-to-end with SIMULATED apksigner/aapt2) | tools | yes | yes (Python) | **pass** (stubs, not real SDK tools) |
 | `AboutInfoTest` (6: https link validation, copyright, per-version notes) | `core` | yes | yes (JVM, sandbox, JUnitCore) | **pass** (6 tests; 36 total with the other JVM-run suites) |
 | `VaultRecoveryInstrumentedTest` (7), `VaultProxyDescriptorTest` (1) | `data/androidTest` | yes | **no** (no device) | - |
 | `ExternalIntentAndSecureWindowTest` (5) | `app/androidTest` | yes | **no** (no device) | - |

@@ -44,3 +44,10 @@ Do not add a cache-file fallback. Options to evaluate, all keeping plaintext off
 `libvlc_media_open_cb` custom-callback media (needs API support not exposed in the 3.6.0 Java wrapper — verify with
 `tools/dump_libvlc_api.ps1`); (b) a loopback-free in-process data source if a different engine is acceptable;
 (c) document that vault playback is unsupported on that device class.
+
+## Unlock methods checklist (0.2.0, physical device required)
+1. Create the vault (Master Password). Security Center > Set PIN (6-8 digits). Lock, then unlock with the PIN. Wrong PIN 5x: delay appears; 10x: PIN disabled; Master Password re-enables it.
+2. Security Center > Test biometric availability, then enable biometric unlock. Lock, unlock with fingerprint/face. Cancel the prompt: Master Password and PIN still work.
+3. Add or remove a fingerprint in Android settings. Biometric unlock must turn itself off; unlock with the Master Password and enable it again.
+4. Kill and reopen the app: the vault must be locked. Change the Master Password: existing vault videos must still open and the PIN must still work.
+5. Confirm the lock screen and vault cannot be screenshotted and show no media previews. Record the device model and Android version.

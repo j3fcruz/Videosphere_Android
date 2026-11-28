@@ -79,6 +79,8 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
             }
 
+            IntegritySection()
+
             if (PublisherIdentity.isSafeHttps(PublisherIdentity.PRODUCT_WEBSITE)) {
                 Header(PublisherIdentity.PRODUCT_WEBSITE_LABEL)
                 LinkRow(PublisherIdentity.PRODUCT_WEBSITE) { open(context, PublisherIdentity.PRODUCT_WEBSITE) }

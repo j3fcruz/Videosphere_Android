@@ -47,6 +47,8 @@ class VaultRepositoryImpl(
 
     /** Receives count/offset-only diagnostics lines for proxy-fd playback (set by the app in debug builds). */
     @Volatile var diagnosticsSink: ((String) -> Unit)? = null
+    /** Called after destroyEverything() so PIN/biometric settings do not outlive the key material. */
+    @Volatile var onDestroyed: (() -> Unit)? = null
 
     /** Stats of the most recent vault playback session, for on-device diagnosis (see DEVICE_TEST_VAULT.md). */
     @Volatile var lastProxyStats: ProxyReadStats? = null; private set
@@ -73,6 +75,22 @@ class VaultRepositoryImpl(
     private fun map(o: VaultKeyManager.Outcome): VaultResult {
         _unlocked.value = keys.isUnlocked
         return when (o) {
+            VaultKeyManager.Outcome.Ok -> VaultResult.Ok
+            VaultKeyManager.Outcome.WrongPassphrase -> VaultResult.WrongPassphrase
+            is VaultKeyManager.Outcome.Error -> VaultResult.Failed(o.message)
+        }
+    }
+
+    /** Call after PIN or biometric unlock put the key into [VaultKeyManager]: publishes the state and reconciles. */
+    suspend fun onKeyUnlockedExternally() = withContext(Dispatchers.Default) {
+        _unlocked.value = keys.isUnlocked
+        if (keys.isUnlocked) runCatching { reconcile() }
+    }
+
+    /** Changes the Master Password. Existing vault files are untouched; PIN/biometric stay valid. */
+    suspend fun changeMasterPassword(old: CharArray, new: CharArray): VaultResult = withContext(Dispatchers.Default) {
+        if (new.size < MIN_PASSPHRASE) return@withContext VaultResult.Failed("Master Password must be at least $MIN_PASSPHRASE characters")
+        when (val o = keys.changePassphrase(old, new)) {
             VaultKeyManager.Outcome.Ok -> VaultResult.Ok
             VaultKeyManager.Outcome.WrongPassphrase -> VaultResult.WrongPassphrase
             is VaultKeyManager.Outcome.Error -> VaultResult.Failed(o.message)
@@ -172,6 +190,7 @@ class VaultRepositoryImpl(
         dir.listFiles()?.forEach { it.delete() }
         dao.clearVault()
         keys.destroy()
+        onDestroyed?.invoke()
         Unit
     }
 

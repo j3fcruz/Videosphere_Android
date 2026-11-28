@@ -86,6 +86,8 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
@@ -119,4 +121,21 @@ dependencies {
 
 kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+}
+
+// PatronHubDevs APK Integrity: manifest + report for the FINAL SIGNED release APKs (see INTEGRITY.md).
+// Not wired into assembleRelease on purpose: it needs Python 3 and the Android SDK build-tools, and an unsigned build must not fail.
+// Run:  .\gradlew.bat generateReleaseManifest   (requires keystore.properties so the APKs are signed; refuses unsigned APKs)
+tasks.register<Exec>("generateReleaseManifest") {
+    group = "release"
+    description = "Generates release-manifest.json (schema v1) and a report for the signed release APKs into <root>/release."
+    dependsOn("assembleRelease")
+    val windows = System.getProperty("os.name").lowercase().contains("windows")
+    commandLine(
+        if (windows) "py" else "python3",
+        rootProject.file("tools/release_manifest.py").absolutePath,
+        "--apk-dir", layout.buildDirectory.dir("outputs/apk/release").get().asFile.absolutePath,
+        "--out", rootProject.file("release").absolutePath,
+        "--channel", (findProperty("vs.releaseChannel") as String?) ?: "stable",
+    )
 }

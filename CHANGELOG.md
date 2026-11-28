@@ -3,6 +3,20 @@
 Every patch release: bump `vs.versionName`/`vs.versionCode` in gradle.properties, add a section here, add the matching entry
 to `AboutInfo.kt (core/about)` (shown in Settings > About), then package with `tools/package_release.sh` (versioned zip names).
 
+## 0.3.0 (build 5) - unverified on device
+- Added: APK Integrity Identity v1 - canonical 13-field JSON manifest, strict validator and installed-app verifier (`core/integrity`), manual manifest import via the system file picker, private atomic storage, About > PatronHubDevs Release Integrity. See INTEGRITY.md.
+- Added: `tools/release_manifest.py` (generator, signed APKs only), `tools/verify_apk.py` (independent verifier), Gradle task `generateReleaseManifest`.
+- Added: new launcher icon (adaptive + legacy + round + monochrome) and Play Store 512 px icon in `store/`.
+- Changed: `tools/pin_gradle_wrapper_checksum.ps1` now cross-checks gradle.org before pinning and proves verification. The checksum itself is NOT yet pinned (see BUILD_BLOCKERS.md).
+
+## 0.2.0 (build 4) - unverified on device
+- Added: PIN (6-8 digits, PBKDF2 + Keystore sealing, throttled, disabled after 10 failures) and BiometricPrompt (BIOMETRIC_STRONG + CryptoObject) unlock for the vault, alongside the Master Password. See SECURITY.md.
+- Added: Security Center (status, change Master Password, PIN/biometric management, biometric availability test); lock screen.
+- Added: left dashboard panel (permanent on wide screens, modal drawer on compact) replacing the bottom bar / rail; Appearance and Playback Settings pages.
+- Changed: vault re-locks 30 s after the app leaves the foreground (not while a video is open).
+- Dependencies: androidx.biometric 1.1.0 and androidx.fragment 1.8.8 added (not resolvable in the authoring sandbox; first Windows build must confirm).
+- Vault key format and vault files unchanged; the Master Password change only re-wraps the key.
+
 ## 0.1.2 (build 3) - unverified on device
 - Added: Settings > About is a full screen per PatronHubDevs About Signature 1.1: app/device/technology info, per-version
   notes grouped by kind, Official Product Website (https://videosphere.patronhubdevs.com) and Official Website

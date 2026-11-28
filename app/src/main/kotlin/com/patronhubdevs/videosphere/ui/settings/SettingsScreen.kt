@@ -1,5 +1,6 @@
 package com.patronhubdevs.videosphere.ui.settings
 
+import com.patronhubdevs.videosphere.ui.components.DrawerMenuButton
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -40,9 +41,11 @@ import com.patronhubdevs.videosphere.core.model.DecoderMode
 import com.patronhubdevs.videosphere.core.model.ThemeMode
 import com.patronhubdevs.videosphere.ui.AppViewModel
 
+enum class SettingsMode { APPEARANCE, PLAYBACK }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vm: AppViewModel, onAbout: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, mode: SettingsMode, onAbout: () -> Unit) {
     val s by vm.settings.collectAsState()
     val hidden by vm.hidden.collectAsState()
     var showHidden by remember { mutableStateOf(false) }
@@ -50,8 +53,9 @@ fun SettingsScreen(vm: AppViewModel, onAbout: () -> Unit) {
     // Notification permission is only requested when the user turns background audio ON (Android 13+).
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Settings") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(if (mode == SettingsMode.APPEARANCE) "Appearance" else "Playback Settings") }, navigationIcon = { DrawerMenuButton() }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            if (mode == SettingsMode.APPEARANCE) {
             Section("Appearance")
             Choice("Theme", ThemeMode.entries, s.themeMode, { themeLabel(it) }) { m -> vm.updateSettings { it.copy(themeMode = m) } }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -59,6 +63,8 @@ fun SettingsScreen(vm: AppViewModel, onAbout: () -> Unit) {
             }
             Toggle("Grid layout", null, s.gridLayout) { v -> vm.updateSettings { it.copy(gridLayout = v) } }
 
+            }
+            if (mode == SettingsMode.PLAYBACK) {
             Section("Playback")
             Choice("Decoder", DecoderMode.entries, s.decoderMode, { decoderLabel(it) }) { m -> vm.updateSettings { it.copy(decoderMode = m) } }
             Text(
@@ -114,6 +120,7 @@ fun SettingsScreen(vm: AppViewModel, onAbout: () -> Unit) {
                 modifier = Modifier.clickable { showHidden = true },
             )
 
+            }
             Section("About")
             ListItem(
                 headlineContent = { Text("PatronHubDevs VideoSphere ${BuildConfig.VERSION_NAME}") },
