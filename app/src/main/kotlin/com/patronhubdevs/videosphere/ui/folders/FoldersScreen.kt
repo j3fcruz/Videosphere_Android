@@ -32,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.patronhubdevs.videosphere.core.format.TimeFormat
@@ -89,7 +91,7 @@ fun FoldersScreen(vm: AppViewModel, onOpenFolder: () -> Unit, onPickFolder: () -
                     trailingContent = {
                         Switch(
                             checked = f.isHidden, onCheckedChange = { vm.hideFolder(f, it) },
-                            modifier = Modifier,
+                            modifier = Modifier.semantics { contentDescription = "Hide folder ${f.name}" },
                         )
                     },
                     modifier = Modifier.clickable { vm.selectedFolder.value = f; onOpenFolder() },

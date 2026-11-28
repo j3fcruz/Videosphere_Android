@@ -27,7 +27,7 @@ class PlaybackSession @Inject constructor(
     private val subtitleFinder: SubtitleFinder,
     private val progress: ProgressStore,
     private val settings: SettingsRepository,
-    @MainScope private val scope: CoroutineScope,
+    @param:MainScope private val scope: CoroutineScope,
 ) {
     private val _coordinator = MutableStateFlow<PlaybackCoordinator?>(null)
     val coordinator: StateFlow<PlaybackCoordinator?> = _coordinator.asStateFlow()

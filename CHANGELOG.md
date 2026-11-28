@@ -3,6 +3,28 @@
 Every patch release: bump `vs.versionName`/`vs.versionCode` in gradle.properties, add a section here, add the matching entry
 to `AboutInfo.kt (core/about)` (shown in Settings > About), then package with `tools/package_release.sh` (versioned zip names).
 
+## 0.3.5 (build 10) - unverified on device
+- Fixed (lint error StateFlowValueCalledInComposition): `ErrorPanel` in PlayerScreen.kt read `c.state.value` in composition, so Skip would not update; it now collects the state with `collectAsStateWithLifecycle`.
+- Windows 0.3.4 run: clean OK, testDebugUnitTest OK, lintDebug FAILED with 1 error (this one) and 46 warnings (not itemised in the console log); assembleDebug not yet run.
+
+## 0.3.4 (build 9) - unverified on device
+- Fixed (lint NewApi): `windowLayoutInDisplayCutoutMode` moved to `values-v27/themes.xml`; minSdk stays 26.
+- Fixed (Kotlin warnings): `@param:` target on `@MainScope` (PlaybackSession) and `@ApplicationContext` (AppViewModel); Hilt behaviour unchanged.
+- Kept: the `tools:node="remove"` INTERNET/ACCESS_NETWORK_STATE/ACCESS_WIFI_STATE entries. The merger warning only says no dependency declares them today; the entries guarantee a future dependency cannot add network permissions.
+- Windows 0.3.3 run: clean OK, testDebugUnitTest OK (app compiled), lintDebug FAILED (2 errors, 46 warnings); only the first error was visible in the log. assembleDebug not yet run.
+
+## 0.3.3 (build 8) - unverified on device
+- Fixed: `MainScaffold.kt` missing `collectAsState` import (compileDebugKotlin failure reported on Windows; also caused the HistoryEntry type error). Core and data modules had compiled and data unit tests ran on Windows with 0.3.2 (wrapper checksum pin accepted).
+
+## 0.3.2 (build 7) - unverified on device
+- Security: pinned `distributionSha256Sum` (gradle-8.14.3-bin.zip) in gradle-wrapper.properties from gradle.org/release-checksums. Partially verified: see BUILD_BLOCKERS.md. No source, dependency or version changes other than this.
+
+## 0.3.1 (build 6) - unverified on device
+- Changed (UI/UX): centralised design tokens (light/dark/AMOLED, success/warning/info status colours, typography scale, shapes) in `ui/theme/Theme.kt`; shared components in `ui/components/DesignComponents.kt` (Spacing, StatusChip, SectionHeader, InfoRow, SettingsToggleRow, rememberReducedMotion).
+- Changed: About, Settings and Security Center use the shared components; fade navigation transitions (disabled when system animations are off); haptic tick on drawer selection.
+- Accessibility: whole-row switch semantics, button roles/click labels on clickable rows, heading semantics, `imePadding` on lock and Security Center.
+- No data, vault, schema or permission changes. NOT compiled on Android in the authoring sandbox.
+
 ## 0.3.0 (build 5) - unverified on device
 - Added: APK Integrity Identity v1 - canonical 13-field JSON manifest, strict validator and installed-app verifier (`core/integrity`), manual manifest import via the system file picker, private atomic storage, About > PatronHubDevs Release Integrity. See INTEGRITY.md.
 - Added: `tools/release_manifest.py` (generator, signed APKs only), `tools/verify_apk.py` (independent verifier), Gradle task `generateReleaseManifest`.

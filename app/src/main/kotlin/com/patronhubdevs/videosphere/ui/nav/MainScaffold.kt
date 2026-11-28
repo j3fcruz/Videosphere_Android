@@ -34,8 +34,15 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.patronhubdevs.videosphere.ui.components.rememberReducedMotion
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -100,6 +107,9 @@ fun MainScaffold(widthClass: WindowWidthSizeClass, vm: AppViewModel = hiltViewMo
     val nav = rememberNavController()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val reducedMotion = rememberReducedMotion()
+    val fadeMs = if (reducedMotion) 0 else 180
     val snackbar = remember { SnackbarHostState() }
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
@@ -124,6 +134,7 @@ fun MainScaffold(widthClass: WindowWidthSizeClass, vm: AppViewModel = hiltViewMo
     }
 
     fun select(d: Dest) {
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         scope.launch { if (!wide) drawerState.close() }
         val r = d.route
         if (r != null) { go(r); return }
@@ -157,7 +168,11 @@ fun MainScaffold(widthClass: WindowWidthSizeClass, vm: AppViewModel = hiltViewMo
     val content: @Composable () -> Unit = {
         CompositionLocalProvider(LocalThumbnails provides vm.thumbnails, LocalOpenDrawer provides if (wide) null else ({ scope.launch { drawerState.open() }; Unit })) {
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
-                NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize().padding(padding)) {
+                NavHost(
+                    nav, startDestination = "home", modifier = Modifier.fillMaxSize().padding(padding),
+                    enterTransition = { fadeIn(tween(fadeMs)) }, exitTransition = { fadeOut(tween(fadeMs)) },
+                    popEnterTransition = { fadeIn(tween(fadeMs)) }, popExitTransition = { fadeOut(tween(fadeMs)) },
+                ) {
                     composable("home") {
                         HomeScreen(
                             vm, requestPermission, pickFolder,

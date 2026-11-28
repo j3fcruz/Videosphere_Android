@@ -10,29 +10,51 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.patronhubdevs.videosphere.core.model.ThemeMode
 
-private val Accent = Color(0xFF4FC3F7)
-private val AccentDark = Color(0xFF0277BD)
+// ---- Design tokens: one place for colours, status colours, typography and shapes. Brand: navy surfaces, blue accent, violet tertiary. ----
 
 private val LightScheme = lightColorScheme(
-    primary = AccentDark, onPrimary = Color.White,
-    primaryContainer = Color(0xFFCDEBFF), onPrimaryContainer = Color(0xFF001E2E),
-    secondary = Color(0xFF4F616E), tertiary = Color(0xFF6A5778),
-    background = Color(0xFFF8FAFC), surface = Color(0xFFF8FAFC),
-    surfaceVariant = Color(0xFFDDE3EA),
+    primary = Color(0xFF1F5FD1), onPrimary = Color.White,
+    primaryContainer = Color(0xFFD9E5FF), onPrimaryContainer = Color(0xFF00184A),
+    secondary = Color(0xFF4A5878), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDDE3F6), onSecondaryContainer = Color(0xFF05122E),
+    tertiary = Color(0xFF6D45C9), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE9DDFF), onTertiaryContainer = Color(0xFF22005C),
+    background = Color(0xFFF7F9FC), onBackground = Color(0xFF181C24),
+    surface = Color(0xFFF7F9FC), onSurface = Color(0xFF181C24),
+    surfaceVariant = Color(0xFFE1E5EF), onSurfaceVariant = Color(0xFF444B5C),
+    outline = Color(0xFF747B8E), outlineVariant = Color(0xFFC6CBD8),
+    error = Color(0xFFBA1A1A), onError = Color.White, errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF1F4FA), surfaceContainer = Color(0xFFEBEEF5),
+    surfaceContainerHigh = Color(0xFFE5E9F1), surfaceContainerHighest = Color(0xFFDFE3EC),
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = Accent, onPrimary = Color(0xFF00344B),
-    primaryContainer = Color(0xFF004C6C), onPrimaryContainer = Color(0xFFCDEBFF),
-    secondary = Color(0xFFB6C9D8), tertiary = Color(0xFFD7BEE4),
-    background = Color(0xFF0F1115), surface = Color(0xFF0F1115),
-    surfaceVariant = Color(0xFF3F484F),
+    primary = Color(0xFF8CB4FF), onPrimary = Color(0xFF002F6C),
+    primaryContainer = Color(0xFF1F4488), onPrimaryContainer = Color(0xFFD9E5FF),
+    secondary = Color(0xFFB9C3E8), onSecondary = Color(0xFF222C49),
+    secondaryContainer = Color(0xFF39425F), onSecondaryContainer = Color(0xFFDDE3F6),
+    tertiary = Color(0xFFC9B6FF), onTertiary = Color(0xFF38108F),
+    tertiaryContainer = Color(0xFF4F2BAE), onTertiaryContainer = Color(0xFFE9DDFF),
+    background = Color(0xFF0B111C), onBackground = Color(0xFFE3E6F0),
+    surface = Color(0xFF0B111C), onSurface = Color(0xFFE3E6F0),
+    surfaceVariant = Color(0xFF232B3E), onSurfaceVariant = Color(0xFFC3C9DB),
+    outline = Color(0xFF8C93A8), outlineVariant = Color(0xFF3A4258),
+    error = Color(0xFFFFB4AB), onError = Color(0xFF690005), errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
+    surfaceContainerLowest = Color(0xFF080D17), surfaceContainerLow = Color(0xFF101726), surfaceContainer = Color(0xFF141B2B),
+    surfaceContainerHigh = Color(0xFF1B2336), surfaceContainerHighest = Color(0xFF232C41),
 )
 
 /** True-black surfaces for OLED panels; containers stay a hair above black so cards remain distinguishable. */
@@ -44,10 +66,47 @@ private val AmoledScheme = DarkScheme.copy(
     surfaceVariant = Color(0xFF252A2E),
 )
 
+/** Semantic status colours that Material 3 does not provide. Always pair with an icon or text: never colour alone. */
+@Immutable
+data class StatusColors(
+    val success: Color, val onSuccess: Color, val successContainer: Color, val onSuccessContainer: Color,
+    val warning: Color, val onWarning: Color, val warningContainer: Color, val onWarningContainer: Color,
+    val info: Color, val onInfo: Color, val infoContainer: Color, val onInfoContainer: Color,
+)
+
+private val LightStatus = StatusColors(
+    Color(0xFF1B7A43), Color.White, Color(0xFFCFF1DB), Color(0xFF00210F),
+    Color(0xFF8A5A00), Color.White, Color(0xFFFFE7B3), Color(0xFF2B1A00),
+    Color(0xFF1F5FD1), Color.White, Color(0xFFD9E5FF), Color(0xFF00184A),
+)
+private val DarkStatus = StatusColors(
+    Color(0xFF7FD6A0), Color(0xFF00391C), Color(0xFF14522E), Color(0xFFCFF1DB),
+    Color(0xFFFFC85C), Color(0xFF3F2A00), Color(0xFF5E4100), Color(0xFFFFE7B3),
+    Color(0xFF8CB4FF), Color(0xFF002F6C), Color(0xFF1F4488), Color(0xFFD9E5FF),
+)
+
+val LocalStatusColors = staticCompositionLocalOf { LightStatus }
+
+/** Typography scale with explicit sizes, line heights and tracking (system font, scales with the user's font size). */
+private val AppTypography = Typography(
+    displaySmall = TextStyle(fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+    headlineMedium = TextStyle(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+    headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
+    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.25.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.2.sp),
+    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.3.sp),
+    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp),
+    labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp),
+    labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp),
+)
+
 private val AppShapes = Shapes(
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
 )
 
 @Composable
@@ -65,5 +124,7 @@ fun VideoSphereTheme(mode: ThemeMode, dynamicColor: Boolean, content: @Composabl
         dark -> DarkScheme
         else -> LightScheme
     }
-    MaterialTheme(colorScheme = scheme, shapes = AppShapes, content = content)
+    CompositionLocalProvider(LocalStatusColors provides (if (dark) DarkStatus else LightStatus)) {
+        MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
+    }
 }

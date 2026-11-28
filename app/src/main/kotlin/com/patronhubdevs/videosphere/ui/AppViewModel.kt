@@ -55,7 +55,7 @@ import javax.inject.Inject
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AppViewModel @Inject constructor(
-    @ApplicationContext private val appContext: Context,
+    @param:ApplicationContext private val appContext: Context,
     private val library: LibraryRepository,
     private val user: UserDataRepository,
     private val settingsRepo: SettingsRepository,

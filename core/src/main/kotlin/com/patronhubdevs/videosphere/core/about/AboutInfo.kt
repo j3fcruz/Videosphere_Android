@@ -37,6 +37,23 @@ object ReleaseNotes {
             Change(ChangeKind.FIX, "The Private vault button on Home no longer wraps mid-word."),
             Change(ChangeKind.NEW, "Settings > About shows version, build, package, Android version and LibVLC version."),
         ),
+        "0.3.5" to listOf(
+            Change(ChangeKind.FIX, "On the playback error screen, the Skip button now appears or disappears correctly as the queue changes."),
+        ),
+        "0.3.4" to listOf(
+            Change(ChangeKind.FIX, "Display-cutout support is now applied only on Android 8.1 and newer, so Android 8.0 devices use a compatible theme."),
+        ),
+        "0.3.3" to listOf(
+            Change(ChangeKind.FIX, "Fixed a build error in the navigation menu code introduced in 0.3.1."),
+        ),
+        "0.3.2" to listOf(
+            Change(ChangeKind.SECURITY, "The build now checks the downloaded Gradle distribution against a pinned SHA-256 checksum."),
+        ),
+        "0.3.1" to listOf(
+            Change(ChangeKind.IMPROVEMENT, "Refreshed look: consistent colours, type and spacing in light, dark and AMOLED themes, with clear success, warning and information status colours."),
+            Change(ChangeKind.IMPROVEMENT, "Smoother screen changes and haptic feedback in the menu; animations are skipped when system animations are turned off."),
+            Change(ChangeKind.IMPROVEMENT, "Accessibility: settings switches act as single controls for screen readers, clearer button descriptions, and PIN and password fields stay visible above the keyboard."),
+        ),
         "0.3.0" to listOf(
             Change(ChangeKind.NEW, "New VideoSphere app icon (adaptive, round and themed variants)."),
             Change(ChangeKind.NEW, "About > PatronHubDevs Release Integrity: import an official release manifest (.json) from your storage, view it, and verify the installed app's package, version, signing certificate and APK SHA-256 against it."),

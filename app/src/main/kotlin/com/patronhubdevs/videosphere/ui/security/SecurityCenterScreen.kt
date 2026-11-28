@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -73,7 +75,7 @@ fun SecurityCenterScreen(onOpenVault: () -> Unit, vm: AuthViewModel = hiltViewMo
     }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Security Center") }, navigationIcon = { DrawerMenuButton() }) }) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState())) {
             ui.message?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.primary) }
             Head("Status")
             Row2("Master Password", if (configured) "Configured" else "Not configured")
@@ -91,22 +93,21 @@ fun SecurityCenterScreen(onOpenVault: () -> Unit, vm: AuthViewModel = hiltViewMo
             Head("Actions")
             if (!configured) {
                 Text("Create your vault first; its passphrase is your Master Password.", Modifier.padding(16.dp, 4.dp))
-                ListItem(headlineContent = { Text("Create vault") }, modifier = Modifier.clickable(onClick = onOpenVault))
+                ListItem(headlineContent = { Text("Create vault") }, modifier = Modifier.clickable(role = Role.Button, onClick = onOpenVault))
             } else if (!unlocked) {
                 Text("Unlock the vault to change security settings.", Modifier.padding(16.dp, 4.dp))
-                ListItem(headlineContent = { Text("Open vault to unlock") }, modifier = Modifier.clickable(onClick = onOpenVault))
+                ListItem(headlineContent = { Text("Open vault to unlock") }, modifier = Modifier.clickable(role = Role.Button, onClick = onOpenVault))
             } else {
                 ListItem(headlineContent = { Text("Change Master Password") }, modifier = Modifier.clickable { dlg = Dlg.CHANGE_PASSWORD })
                 ListItem(headlineContent = { Text(if (p.pinEnabled) "Change PIN" else "Set PIN") }, supportingContent = { Text("6 to 8 digits") }, modifier = Modifier.clickable { dlg = Dlg.PIN })
-                ListItem(
-                    headlineContent = { Text("PIN Lock") },
-                    trailingContent = { Switch(p.pinEnabled, { on -> dlg = if (on) Dlg.PIN else Dlg.REMOVE_PIN }) },
-                    supportingContent = { Text("Turning it off asks for your Master Password") },
+                com.patronhubdevs.videosphere.ui.components.SettingsToggleRow(
+                    "PIN Lock", "Turning it off asks for your Master Password", p.pinEnabled,
+                    { on -> dlg = if (on) Dlg.PIN else Dlg.REMOVE_PIN },
                 )
-                ListItem(
-                    headlineContent = { Text("Biometric Unlock") },
-                    supportingContent = { Text(if (ui.biometric == BiometricAvailability.AVAILABLE) "Fingerprint or face, where your device supports it" else Biometrics.describe(ui.biometric)) },
-                    trailingContent = { Switch(p.biometricEnabled, { toggleBiometric(it) }, enabled = p.biometricEnabled || ui.biometric == BiometricAvailability.AVAILABLE) },
+                com.patronhubdevs.videosphere.ui.components.SettingsToggleRow(
+                    "Biometric Unlock",
+                    if (ui.biometric == BiometricAvailability.AVAILABLE) "Fingerprint or face, where your device supports it" else Biometrics.describe(ui.biometric),
+                    p.biometricEnabled, { toggleBiometric(it) }, enabled = p.biometricEnabled || ui.biometric == BiometricAvailability.AVAILABLE,
                 )
             }
             ListItem(headlineContent = { Text("Test biometric availability") }, modifier = Modifier.clickable { vm.refresh(Biometrics.availability(context)); dlg = Dlg.BIO_TEST })

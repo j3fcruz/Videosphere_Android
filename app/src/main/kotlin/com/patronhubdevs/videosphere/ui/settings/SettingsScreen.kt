@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -125,7 +126,7 @@ fun SettingsScreen(vm: AppViewModel, mode: SettingsMode, onAbout: () -> Unit) {
             ListItem(
                 headlineContent = { Text("PatronHubDevs VideoSphere ${BuildConfig.VERSION_NAME}") },
                 supportingContent = { Text("Version ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}) · details, what is new, official links") },
-                modifier = Modifier.clickable(onClick = onAbout),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onAbout),
             )
         }
     }
@@ -157,14 +158,8 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun Toggle(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = subtitle?.let { { Text(it) } },
-        trailingContent = { Switch(checked, onChange) },
-        modifier = Modifier.clickable { onChange(!checked) },
-    )
-}
+private fun Toggle(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) =
+    com.patronhubdevs.videosphere.ui.components.SettingsToggleRow(title, subtitle, checked, onChange)
 
 @Composable
 private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {

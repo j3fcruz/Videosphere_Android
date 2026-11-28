@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.patronhubdevs.videosphere.BuildConfig
 import com.patronhubdevs.videosphere.core.about.PublisherIdentity
 import com.patronhubdevs.videosphere.core.about.ReleaseNotes
+import com.patronhubdevs.videosphere.ui.components.InfoRow
+import com.patronhubdevs.videosphere.ui.components.SectionHeader
 import java.time.Year
 
 /** Settings > About, per the PatronHubDevs About Signature standard 1.1. Works fully offline; links open in the default browser. */
@@ -47,29 +49,29 @@ fun AboutScreen(onBack: () -> Unit) {
     Scaffold(topBar = {
         TopAppBar(
             title = { Text("About") },
-            navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+            navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Navigate back") } },
         )
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-            Header("Application")
-            Info("Application", "PatronHubDevs VideoSphere")
-            Info("Version", version)
-            Info("Build number", BuildConfig.VERSION_CODE.toString())
-            Info("Publisher", PublisherIdentity.NAME)
-            Info("Package", context.packageName)
-            Info("Build type", BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() })
+            SectionHeader("Application")
+            InfoRow("Application", "PatronHubDevs VideoSphere")
+            InfoRow("Version", version)
+            InfoRow("Build number", BuildConfig.VERSION_CODE.toString())
+            InfoRow("Publisher", PublisherIdentity.NAME)
+            InfoRow("Package", context.packageName)
+            InfoRow("Build type", BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() })
 
-            Header("Device")
-            Info("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+            SectionHeader("Device")
+            InfoRow("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
 
-            Header("Technology")
-            Info("LibVLC", BuildConfig.LIBVLC_VERSION)
+            SectionHeader("Technology")
+            InfoRow("LibVLC", BuildConfig.LIBVLC_VERSION)
             Text(
                 "Bundled LibVLC library version. Licence: LGPL-2.1+. VideoSphere contains no VLC application code.",
                 Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Header("What's new in $version")
+            SectionHeader("What's new in $version")
             if (notes.isEmpty()) {
                 Text("No release notes recorded for this version.", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             } else {
@@ -82,10 +84,10 @@ fun AboutScreen(onBack: () -> Unit) {
             IntegritySection()
 
             if (PublisherIdentity.isSafeHttps(PublisherIdentity.PRODUCT_WEBSITE)) {
-                Header(PublisherIdentity.PRODUCT_WEBSITE_LABEL)
+                SectionHeader(PublisherIdentity.PRODUCT_WEBSITE_LABEL)
                 LinkRow(PublisherIdentity.PRODUCT_WEBSITE) { open(context, PublisherIdentity.PRODUCT_WEBSITE) }
             }
-            Header(PublisherIdentity.WEBSITE_LABEL)
+            SectionHeader(PublisherIdentity.WEBSITE_LABEL)
             LinkRow(PublisherIdentity.WEBSITE) { open(context, PublisherIdentity.WEBSITE) }
 
             HorizontalDivider(Modifier.padding(top = 24.dp))
@@ -103,20 +105,6 @@ private fun open(context: android.content.Context, url: String) {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
         // No browser installed: nothing to open. The URL stays visible on screen.
-    }
-}
-
-@Composable
-private fun Header(title: String) {
-    HorizontalDivider(Modifier.padding(top = 8.dp))
-    Text(title, Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-}
-
-@Composable
-private fun Info(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp))
-        Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

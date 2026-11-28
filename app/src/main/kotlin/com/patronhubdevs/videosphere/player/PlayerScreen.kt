@@ -418,6 +418,7 @@ private fun FilledRoundIcon(
 
 @Composable
 private fun ErrorPanel(ps: PlayerState, c: PlaybackCoordinator, onClose: () -> Unit, modifier: Modifier) {
+    val queue by c.state.collectAsStateWithLifecycle() // observed, so "Skip" appears/disappears with the queue
     Surface(modifier.padding(24.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Can't play this video", style = MaterialTheme.typography.titleLarge)
@@ -430,7 +431,7 @@ private fun ErrorPanel(ps: PlayerState, c: PlaybackCoordinator, onClose: () -> U
                 if (ps.decoderMode != DecoderMode.SOFTWARE) {
                     Button({ c.changeDecoder(DecoderMode.SOFTWARE) }) { Text("Try software decoder") }
                 }
-                if (c.state.value.hasNext) OutlinedButton(c::next) { Text("Skip") }
+                if (queue.hasNext) OutlinedButton(c::next) { Text("Skip") }
                 TextButton(onClose) { Text("Close") }
             }
         }

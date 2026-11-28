@@ -76,7 +76,11 @@ fun HomeScreen(
                     LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(continueWatching, key = { it.uri }) { h ->
                             val video = videos?.firstOrNull { it.uri == h.uri }
-                            Column(Modifier.width(220.dp).clickable { vm.playHistory(context, h) }) {
+                            Column(
+                                Modifier.width(220.dp).clickable(
+                                    onClickLabel = "Resume ${h.displayName}", role = androidx.compose.ui.semantics.Role.Button,
+                                ) { vm.playHistory(context, h) },
+                            ) {
                                 if (video != null) VideoThumbnail(video, Modifier.fillMaxWidth().aspectRatio(16f / 9f), progress = h.progress)
                                 else androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                                     Icon(Icons.Rounded.Movie, null, Modifier.padding(16.dp))
